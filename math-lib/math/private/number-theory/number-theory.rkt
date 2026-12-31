@@ -428,9 +428,16 @@
 (: as-power : Exact-Positive-Integer -> (Values Natural Natural))
 ;   Write a>0 as b^r with r maximal. Return b and r.
 (define (as-power a)    
-  (let ([r (apply gcd ((inst map Natural (List Natural Natural)) second (factorize a)))])
-    (values (integer-root a r) r)))
-
+  (if (= 1 a)
+    (values 1 0)
+    (let lp : (Values Natural Natural)
+      ([b : Natural a] [e : Natural 1] [p : Natural 2])
+      (if (> (expt 2 p) b)
+        (values b e)
+        (let ([r (integer-root b p)])
+          (if (= (expt r p) b)
+            (lp r (* e p) p)            ; exact root: try p again
+            (lp b e (next-prime p))))))))
 
 (: prime-power : Natural -> (U (List Natural Natural) False))
 ;   if n is a prime power, return list of prime and exponent in question,
